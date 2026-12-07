@@ -1,52 +1,57 @@
-# AISE 4010 — Group 4 Project
+# AISE 4010 — Electricity Load Forecasting | Group 04
 
-## Dataset
-Open Power System Data (OPSD)
+Deep learning comparison for **24-hour-ahead Germany electricity load forecasting** with Open Power System Data (OPSD).
 
-## Forecasting Task
-Forecast Germany's hourly electricity load.
+## Project files
 
-- Target: `DE_load_actual_entsoe_transparency`
-- Unit: MW
-- Native frequency: 1 hour
-- Lookback: 168 hours (7 days)
-- Forecast horizon: 24 hours
+| File | Contents |
+|---|---|
+| `AISE4010_Project_Group04_STAGE1_(1).ipynb` | Original Demo 1 notebook (previously uploaded) |
+| `AISE4010_Demo2_Executed.ipynb` | Executed Demo 2 notebook, MLP/CNN/recurrent/TCN comparison |
+| **`AISE4010_Demo3_Executed.ipynb`** | **Final executed notebook with all 7 models, Transformer, HPO, prediction curves, error analysis and checkpoint verification** |
+| `figures/` | Exported figures from the completed Demo 3 notebook |
 
-## Stage 1
-Stage 1 includes:
+## Forecasting setup
 
-- Data audit and exploratory analysis
-- Chronological 60/20/20 train-validation-test split
-- Training-only standardization
-- Daily persistence baseline
-- Weekly seasonal naive baseline
-- MLP model
-- 1D CNN model
-- Validation-only grid search
-- Final controlled model comparison
+- Target: `DE_load_actual_entsoe_transparency` (electricity demand, MW)
+- Lookback: 168 hours; horizon: a single load value 24 hours ahead
+- Chronological split: 60% training, 20% validation, 20% test
+- Seven architectures: MLP, 1D CNN, SimpleRNN, LSTM, GRU, TCN, and Transformer
+- Training-only normalization; model/hyperparameter selection by validation RMSE
+- Final test covers all 10,080 test windows
 
-## Stage 1 Results
+## Final Demo 3 results (executed notebook)
 
-Best simple baseline:
-- Weekly seasonal naive
-- Test RMSE: 3886.99 MW
+- Selected by **validation RMSE**: **Tuned 1D CNN**
+- Validation RMSE: **2,737.07 MW**
+- Test MAE: **2,036.60 MW**
+- Test RMSE: **3,035.33 MW**
+- Weekly seasonal naive test RMSE: **3,886.99 MW**
+- Improvement over weekly baseline: **21.91% lower test RMSE**
+- Transformer executed successfully (validation RMSE **3,656.34 MW**, test RMSE **3,988.60 MW**)
 
-Best model:
-- Tuned 1D CNN
-- Filters: 16
-- Kernel size: 7
-- Test MAE: 2266.02 MW
-- Test RMSE: 3145.41 MW
-- RMSE improvement over best baseline: 19.08%
+These are regression-error metrics, **not classification accuracy**. Results reflect this experiment's 40% subsample of the training windows (12,020), not a full-data training run.
 
-## Data Access
-The raw dataset is not committed because of its size.
+## Comparison curves
 
-Source:
-https://data.open-power-system-data.org/time_series/
+### Six-model comparison (72-hour detail)
 
-Required file:
-`time_series_60min_singleindex.csv`
+![Six-model forecasting comparison](figures/six_model_72hour_forecasts.png)
 
-## Author
-Jaspreet Singh Saini
+### Seven-model comparison including Transformer
+
+![Seven-model forecasting comparison](figures/seven_model_72hour_forecasts.png)
+
+Other figures are available under [`figures/`](figures/), including a 14-day comparison, learning curves, hourly errors, frequency analysis, and robustness results.
+
+## Reproducing the project
+
+1. Download the OPSD hourly single-index CSV (`time_series_60min_singleindex.csv`) from the original Open Power System Data source. The raw file is intentionally **not included** because it is larger than GitHub's normal upload limit.
+2. Open `AISE4010_Demo3_Executed.ipynb` in Google Colab (or Jupyter with TensorFlow), upload the CSV if prompted, and run the notebook in order.
+3. The notebook exports numerical comparisons, figures, and an `.keras` checkpoint to its local output folder. Full neural-network retraining can take substantial CPU time; the existing notebook preserves the original executed output for review.
+4. For model-only inference without retraining, obtain and load the exported final `.keras` checkpoint plus the saved preprocessing metadata from the Colab evidence ZIP. The notebook alone does not embed the checkpoint.
+
+## Notes
+
+- This repository preserves the earlier project notebook and documents the final end-to-end implementation.
+- Keep raw data and large generated artifacts out of the repository. The `figures/` folder contains small, human-readable examples of the final outputs.
