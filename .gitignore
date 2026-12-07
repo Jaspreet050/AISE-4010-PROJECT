@@ -1,0 +1,14 @@
+# Raw hourly dataset (over 100 MB)
+time_series_60min_singleindex*.csv
+*.csv.gz
+
+# Model artifacts and evidence packages (upload separately when needed)
+*.keras
+*.h5
+*.zip
+
+# Notebook/runtime noise
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.DS_Store
