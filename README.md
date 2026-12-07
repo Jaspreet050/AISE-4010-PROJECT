@@ -1,57 +1,65 @@
 # AISE 4010 — Electricity Load Forecasting | Group 04
 
-Deep learning comparison for **24-hour-ahead Germany electricity load forecasting** with Open Power System Data (OPSD).
+This project compares deep learning architectures for forecasting Germany's aggregated electricity load 24 hours ahead using Open Power System Data (OPSD).
 
 ## Project files
 
-| File | Contents |
-|---|---|
-| `AISE4010_Project_Group04_STAGE1_(1).ipynb` | Original Demo 1 notebook (previously uploaded) |
-| `AISE4010_Demo2_Executed.ipynb` | Executed Demo 2 notebook, MLP/CNN/recurrent/TCN comparison |
-| **`AISE4010_Demo3_Executed.ipynb`** | **Final executed notebook with all 7 models, Transformer, HPO, prediction curves, error analysis and checkpoint verification** |
-| `figures/` | Exported figures from the completed Demo 3 notebook |
+- [Final executable notebook](AISE4010_Project_Group04.ipynb): authoritative implementation with all seven models and saved experimental outputs.
+- [Stage 1 notebook](AISE4010_Project_Group04_STAGE1_%281%29.ipynb): earlier project snapshot.
+- [Stage 2 notebook](AISE4010_Demo2_Executed.ipynb): earlier executed comparison of MLP, CNN, recurrent models and TCN, uploaded retrospectively.
+- [Environment requirements](requirements.txt).
+- [Dataset instructions](data/README.md).
 
-## Forecasting setup
+The standalone comparison figures are exports from the final Demo 3 experiment, rather than evidence of an earlier commit date.
 
-- Target: `DE_load_actual_entsoe_transparency` (electricity demand, MW)
-- Lookback: 168 hours; horizon: a single load value 24 hours ahead
-- Chronological split: 60% training, 20% validation, 20% test
-- Seven architectures: MLP, 1D CNN, SimpleRNN, LSTM, GRU, TCN, and Transformer
-- Training-only normalization; model/hyperparameter selection by validation RMSE
-- Final test covers all 10,080 test windows
+## Experimental setup
 
-## Final Demo 3 results (executed notebook)
+- Target: `DE_load_actual_entsoe_transparency` (national aggregate electricity load, MW).
+- Hourly observations from January 2015 to September 2020; 50,400 usable observations.
+- Input: 168 historical hourly values; output: one load value 24 hours ahead.
+- Chronological 60/20/20 train/validation/test split; standardization fitted on training observations only.
+- Fixed seed 137; 12,020 sampled training windows (40% of available training windows); full validation and test sets of 10,080 windows each.
+- MLP, 1D CNN, SimpleRNN, LSTM, GRU, TCN and Transformer; four CNN hyperparameter trials selected using validation RMSE.
 
-- Selected by **validation RMSE**: **Tuned 1D CNN**
-- Validation RMSE: **2,737.07 MW**
-- Test MAE: **2,036.60 MW**
-- Test RMSE: **3,035.33 MW**
-- Weekly seasonal naive test RMSE: **3,886.99 MW**
-- Improvement over weekly baseline: **21.91% lower test RMSE**
-- Transformer executed successfully (validation RMSE **3,656.34 MW**, test RMSE **3,988.60 MW**)
+## Final results
 
-These are regression-error metrics, **not classification accuracy**. Results reflect this experiment's 40% subsample of the training windows (12,020), not a full-data training run.
+| Model | Test RMSE (MW) |
+| --- | ---: |
+| Tuned 1D CNN | 3035.33 |
+| Default CNN | 3067.51 |
+| TCN | 3223.55 |
+| MLP | 3265.01 |
+| LSTM | 3302.40 |
+| SimpleRNN | 3786.01 |
+| GRU | 3805.95 |
+| Weekly seasonal naive | 3886.99 |
+| Transformer | 3988.60 |
+| Daily persistence | 6308.97 |
 
-## Comparison curves
+The selected CNN uses 48 filters and kernel size 3. Its validation RMSE is 2737.07 MW and test MAE is 2036.60 MW. The test RMSE reduction relative to weekly naive is 21.91%; this is not classification accuracy.
 
-### Six-model comparison (72-hour detail)
+## Comparison figures
 
-![Six-model forecasting comparison](figures/six_model_72hour_forecasts.png)
+![Six-model forecast comparison](six_model_72hour_forecasts.png)
 
-### Seven-model comparison including Transformer
+![Seven-model forecast comparison](seven_model_72hour_forecasts.png)
 
-![Seven-model forecasting comparison](figures/seven_model_72hour_forecasts.png)
+Additional figures: [six-model 14-day forecast](six_model_14day_forecasts.png), [seven-model 14-day forecast](seven_model_14day_forecasts.png), [validation learning curves](six_model_validation_learning_curves.png), [frequency analysis](frequency_analysis.png), [hourly error](hourly_error_comparison.png), and [robustness analysis](robustness_test.png).
 
-Other figures are available under [`figures/`](figures/), including a 14-day comparison, learning curves, hourly errors, frequency analysis, and robustness results.
+## Reproduction
 
-## Reproducing the project
+1. Clone or download this repository. Open the repository root as the working directory.
+2. Use Google Colab or a local Python 3.11–3.13 environment with a compatible TensorFlow build. The recorded run used TensorFlow 2.21.0. For local execution, install the dependencies with `python -m pip install -r requirements.txt`, and open the notebook in Jupyter.
+3. Follow [data/README.md](data/README.md) to obtain the CSV. Place it next to the notebook, or upload it in Colab when prompted.
+4. Open `AISE4010_Project_Group04.ipynb`, restart the runtime/kernel, and run every cell in order. The earlier notebooks are historical snapshots and are not prerequisites.
+5. The run creates `artifacts/` with the result tables, plots, configuration and selected `.keras` checkpoint. The export cell checks the checkpoint and figures, then packages the artifacts in `AISE4010_Group04_DEMO3_EVIDENCE.zip`.
 
-1. Download the OPSD hourly single-index CSV (`time_series_60min_singleindex.csv`) from the original Open Power System Data source. The raw file is intentionally **not included** because it is larger than GitHub's normal upload limit.
-2. Open `AISE4010_Demo3_Executed.ipynb` in Google Colab (or Jupyter with TensorFlow), upload the CSV if prompted, and run the notebook in order.
-3. The notebook exports numerical comparisons, figures, and an `.keras` checkpoint to its local output folder. Full neural-network retraining can take substantial CPU time; the existing notebook preserves the original executed output for review.
-4. For model-only inference without retraining, obtain and load the exported final `.keras` checkpoint plus the saved preprocessing metadata from the Colab evidence ZIP. The notebook alone does not embed the checkpoint.
+The recorded training times for the seven default models and four HPO trials total approximately 85 minutes. Allow about 90–120 minutes or more for the full workflow on comparable resources; actual runtime depends on hardware and execution overhead. Existing notebook outputs are available without retraining. The generated checkpoint is not committed; running the notebook regenerates it.
 
-## Notes
+## Limitations
 
-- This repository preserves the earlier project notebook and documents the final end-to-end implementation.
-- Keep raw data and large generated artifacts out of the repository. The `figures/` folder contains small, human-readable examples of the final outputs.
+The forecast uses historical load only (plus relative position for the Transformer), not weather or calendar inputs. Only one chronological split, one seed, and a limited training sample and HPO budget were used. The validation residual band achieved 84.69% coverage on the test period and is not a guaranteed calibrated interval. The Transformer did not outperform the weekly baseline in this run.
+
+## Version
+
+The executed notebook was preserved unchanged in commit [`9c41bba`](https://github.com/Jaspreet050/AISE-4010-PROJECT/commit/9c41bba4686cb4e05c983bcd5f08ac429bbd5c56). The final submission SHA is the head of [main](https://github.com/Jaspreet050/AISE-4010-PROJECT/commits/main/) at submission time; it is supplied separately with the repository URL.
